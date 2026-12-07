@@ -5,7 +5,7 @@ from sqlalchemy.orm import sessionmaker, declarative_base
 
 load_dotenv()
 
-DEFAULT_DATABASE_URL = "postgresql://postgres.btqrzfbzimhptpseynsv:baking_bliss_arfin@aws-0-ap-south-1.pooler.supabase.com:5432/postgres"
+DEFAULT_DATABASE_URL = "postgresql://postgres.aoptpzkperwdkoltcaqf:Arfin_bakin@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres"
 SQLALCHEMY_DATABASE_URL = os.getenv("DATABASE_URL", DEFAULT_DATABASE_URL)
 
 connect_args = {"check_same_thread": False} if SQLALCHEMY_DATABASE_URL.startswith("sqlite") else {}
