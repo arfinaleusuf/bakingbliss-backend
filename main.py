@@ -1,18 +1,12 @@
-from fastapi import FastAPI, Depends, HTTPException, Query
-from sqlalchemy.orm import Session
-from typing import Annotated, Optional
-import models
-from pydantic import BaseModel,Field
-from models import Users, Products, Orders, PasswordResetOtp
-from database import SessionLocal, engine
-from fastapi.responses import JSONResponse
-from router import auth, admin
-from router.auth import get_current_user
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+import models
+from database import engine, get_db
+from dependencies import db_dependency
+from models import Products
+from router import admin, auth, cart, custom_orders, orders, products, reviews, wishlist
 
-
-app = FastAPI()
+app = FastAPI(title="Baking Bliss Cake Shop API")
 
 origins = ["*"]
 
@@ -26,22 +20,27 @@ app.add_middleware(
 )
 
 models.Base.metadata.create_all(bind=engine)
+
 app.include_router(auth.router)
+app.include_router(products.router)
+app.include_router(cart.router)
+app.include_router(orders.router)
+app.include_router(reviews.router)
+app.include_router(wishlist.router)
+app.include_router(custom_orders.router)
 app.include_router(admin.router)
 
 
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+@app.get("/", tags=["Health"])
+def root():
+    return {"message": "Welcome to Baking Bliss Cake Shop API"}
 
-db_dependency = Annotated[Session, Depends(get_db)]
-user_dependency = Annotated[dict, Depends(get_current_user)]
 
-@app.get("/feature")
+@app.get("/health", tags=["Health"])
+def health_check():
+    return {"status": "ok"}
+
+
+@app.get("/feature", tags=["Products"])
 def feature_product(db: db_dependency):
-    products = db.query(Products).all()
-
-    return products
+    return db.query(Products).all()
